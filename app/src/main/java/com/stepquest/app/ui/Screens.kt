@@ -112,13 +112,13 @@ private fun HeroDetail(nav: Nav, index: Int, back: () -> Unit) {
     Panel(inset = true) {
         H2("Stats")
         val cells = listOf("ATK" to st.atk, "DEF" to st.def, "MAG" to st.mag, "RES" to st.res, "SPD" to st.spd, "CRIT" to st.crit)
-        cells.chunked(3).forEach { row -> RowC { row.forEach { (k, v) -> RowC(Modifier.weight(1f).padding(end = 12.dp), h = androidx.compose.foundation.layout.Arrangement.SpaceBetween) { Small(k); Small("$v", Sq.text) } } } }
+        cells.chunked(3).forEach { row -> RowC { row.forEach { (k, v) -> RowC(Modifier.weight(1f).padding(end = 12.dp), h = androidx.compose.foundation.layout.Arrangement.SpaceBetween) { Small(k); StatValue(v) } } } }
     }
     Panel {
         H2("Equipment")
         for ((slot, id) in listOf(EquipSlot.Weapon to h.weaponId, EquipSlot.Armor to h.armorId, EquipSlot.Accessory to h.accessoryId)) {
             val item = GameData.itemOrNull(id)
-            Card {
+            Card(Modifier.flashOnChange(id)) {
                 RowC {
                     Column(Modifier.weight(1f)) {
                         Tiny(slot.name.uppercase())
@@ -136,7 +136,7 @@ private fun HeroDetail(nav: Nav, index: Int, back: () -> Unit) {
         h.skills().forEach { sk -> RowC(Modifier.padding(vertical = 2.dp)) { H3(sk.name, modifier = Modifier.width(120.dp)); Small("${sk.mpCost} MP · ${sk.description}", modifier = Modifier.weight(1f)) } }
     }
     Panel {
-        RowC { H2("Skill tree", Modifier.weight(1f)); H3("${h.skillPoints} SP", if (h.skillPoints > 0) Sq.good else Sq.muted) }
+        RowC { H2("Skill tree", Modifier.weight(1f)); H3("${h.skillPoints} SP", if (h.skillPoints > 0) Sq.good else Sq.muted, Modifier.flashOnChange(h.skillPoints)) }
         for (node in h.def.tree) {
             val learned = node.id in h.unlockedNodes
             val blocker = h.unlockBlocker(node.id)

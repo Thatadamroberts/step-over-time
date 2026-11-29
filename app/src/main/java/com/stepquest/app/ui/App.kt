@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
@@ -104,32 +105,32 @@ private fun TopBar(nav: Nav) {
     Row(Modifier.fillMaxWidth().mmoFrame(Interior.Leather, band = 2.5.dp, radius = 0.dp, rivets = true, seed = 9).padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically) {
         // Gold-ringed badge holding your banked actions, like a level badge on a portrait.
-        Box(Modifier.size(58.dp).drawBehind {
+        Box(Modifier.size(58.dp).pulseOnIncrease(s.ledger.bankedActions).drawBehind {
             drawCircle(Brush.radialGradient(listOf(Color(0xFF5A1712), Color(0xFF1A0605))))
             drawCircle(Brush.sweepGradient(listOf(Color(0xFFFFE79A), Mmo.gold, Mmo.goldDeep, Mmo.gold, Color(0xFFFFE79A))), radius = size.minDimension / 2 - 1.25.dp.toPx(), style = Stroke(2.5.dp.toPx()))
         }, contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                T(s.ledger.bankedActions.toString(), 22.sp, Color(0xFFFFE08A), bold = true)
+                RollingNumber(s.ledger.bankedActions, 22.sp, Color(0xFFFFE08A))
                 T("ACTIONS", 7.sp, Sq.muted, serif = false)
             }
         }
         if (s.lockedActions > 0) Column(Modifier.padding(start = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon("lock", 18.dp); T("${s.lockedActions}", 11.sp, Sq.gold, bold = true)
         }
-        Stat("boot", n(s.todaySteps), "steps today", Modifier.weight(1f))
-        Stat("coin", n(s.inventory.coins), "gold", Modifier.weight(1f))
-        Stat("flame", s.streak.current.toString(), "day streak", Modifier.weight(0.8f))
+        Stat("boot", s.todaySteps, "steps today", Modifier.weight(1f))
+        Stat("coin", s.inventory.coins, "gold", Modifier.weight(1f))
+        Stat("flame", s.streak.current, "day streak", Modifier.weight(0.8f))
         Box(Modifier.size(42.dp).mmoFrame(Interior.Slate, band = 2.dp, radius = 4.dp, rivets = false).clickable { nav.screen = Screen.Settings },
             contentAlignment = Alignment.Center) { Icon("gear", 24.dp) }
     }
 }
 
 @Composable
-private fun Stat(icon: String, value: String, label: String, modifier: Modifier) =
+private fun Stat(icon: String, value: Int, label: String, modifier: Modifier) =
     Row(modifier.padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, 22.dp)
+        Icon(icon, 22.dp, Modifier.pulseOnIncrease(value))
         Column(Modifier.padding(start = 5.dp)) {
-            T(value, 15.sp, Sq.text, bold = true, maxLines = 1)
+            RollingNumber(value, 15.sp, Sq.text)
             T(label, 9.sp, Sq.muted, serif = false, maxLines = 1)
         }
     }
@@ -156,7 +157,8 @@ private fun NavBar(nav: Nav) {
     Row(Modifier.fillMaxWidth().background(Color(0xFF0A0806)).padding(horizontal = 6.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
         for (sc in listOf(Screen.Home, Screen.Map, Screen.Party, Screen.Shop, Screen.Quests, Screen.Trophies)) {
             val active = nav.screen == sc
-            Column(Modifier.weight(1f).clickable { nav.screen = sc }, horizontalAlignment = Alignment.CenterHorizontally) {
+            val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+            Column(Modifier.weight(1f).pressSquish(src).clickable(src, null) { nav.screen = sc }, horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.size(46.dp).mmoFrame(if (active) Interior.Bronze else Interior.Slate, band = 2.dp, radius = 4.dp, rivets = false)
                     .drawBehind { if (active) drawRect(Brush.radialGradient(listOf(Color(0x66FFD86B), Color.Transparent))) },
                     contentAlignment = Alignment.Center) {
@@ -173,11 +175,18 @@ private fun NavBar(nav: Nav) {
 private fun Toasts() {
     val list = Game.toasts
     Column(Modifier.fillMaxWidth().padding(top = 90.dp, start = 24.dp, end = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        list.take(3).forEach { t ->
+        // Trophies take turns, one at a time, so each gets its moment; ordinary toasts show up to two.
+        list.firstOrNull { it.kind == com.stepquest.app.ToastKind.Trophy }?.let { t ->
+            key(t.id) { TrophyBanner(t.title, t.body, t.reward) { list.remove(t) } }
+        }
+        list.filter { it.kind != com.stepquest.app.ToastKind.Trophy }.take(2).forEach { t ->
             key(t.id) {
                 var shown by remember { mutableStateOf(false) }
                 LaunchedEffect(t.id) { shown = true; delay(3000); shown = false; delay(400); list.remove(t) }
-                AnimatedVisibility(shown, enter = fadeIn() + slideInVertically(), exit = fadeOut()) {
+                AnimatedVisibility(shown,
+                    enter = fadeIn() + slideInVertically(androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 300f)) { -it } +
+                        androidx.compose.animation.scaleIn(androidx.compose.animation.core.spring(dampingRatio = 0.5f), initialScale = 0.8f),
+                    exit = fadeOut() + slideOutVertically { -it / 2 }) {
                     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).mmoFrame(Interior.Bronze, band = 2.5.dp, seed = 4)
                         .padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         H3(t.title, Sq.gold)

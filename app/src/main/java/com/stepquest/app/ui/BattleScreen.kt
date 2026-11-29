@@ -257,8 +257,10 @@ private fun ActionBar(title: String, content: @Composable () -> Unit) =
 
 /** A square ability slot: icon, name underneath, cost in the corner. */
 @Composable
-private fun ActionSlot(icon: String, name: String, corner: String?, enabled: Boolean = true, primary: Boolean = false, costIsMana: Boolean = false, onClick: () -> Unit) =
-    Column(Modifier.width(58.dp).padding(2.dp).clickable(enabled = enabled, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
+private fun ActionSlot(icon: String, name: String, corner: String?, enabled: Boolean = true, primary: Boolean = false, costIsMana: Boolean = false, onClick: () -> Unit) {
+    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Column(Modifier.width(58.dp).padding(2.dp).pressSquish(src)
+        .clickable(src, null, enabled = enabled, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(50.dp).mmoFrame(if (primary) Interior.Crimson else Interior.Bronze, band = 2.dp, radius = 3.dp, rivets = false)
             .drawWithContent { drawContent(); if (!enabled) drawRect(Color.Black.copy(alpha = 0.6f)) }, contentAlignment = Alignment.Center) {
             Icon(icon, 32.dp)
@@ -267,6 +269,7 @@ private fun ActionSlot(icon: String, name: String, corner: String?, enabled: Boo
         }
         T(name, 10.sp, if (enabled) Sq.text else Sq.muted, maxLines = 1, align = TextAlign.Center)
     }
+}
 
 private fun chooseSkill(sk: SkillDef, execute: (BattleCommand) -> Unit, beginTarget: (BattleCommand, TargetKind) -> Unit) {
     val cmd = BattleCommand.skill(sk.id)

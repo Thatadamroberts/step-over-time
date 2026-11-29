@@ -21,7 +21,9 @@ import com.stepquest.core.steps.StepSource
 import com.stepquest.core.steps.SystemClock
 import java.io.File
 
-data class Toast(val id: Long, val title: String, val body: String?)
+enum class ToastKind { Info, Trophy }
+
+data class Toast(val id: Long, val title: String, val body: String?, val kind: ToastKind = ToastKind.Info, val reward: Int = 0)
 
 /**
  * App-wide game state: owns the session, saves it on every change, keeps steps in sync with the
@@ -61,7 +63,7 @@ object Game {
         session = s
         s.onChanged = { save(); version++ }
         s.onActionsEarned = { n -> toast(if (n == 1) "New action earned!" else "$n new actions earned!", "Your walking powers your party.") }
-        s.onAchievements = { list -> list.forEach { toast("Trophy: ${it.name}", "${it.description}  +${it.rewardCoins} coins") } }
+        s.onAchievements = { list -> list.forEach { toasts += Toast(toastId++, it.name, it.description, ToastKind.Trophy, it.rewardCoins) } }
         s.onActionsForfeited = { n, _ -> toast("$n locked action${if (n == 1) "" else "s"} expired", "Yesterday ended below 80% of your step goal.") }
         lastLocked = s.lockedActions
         val prev = s.onChanged

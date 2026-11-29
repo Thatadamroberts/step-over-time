@@ -106,7 +106,7 @@ fun Panel(modifier: Modifier = Modifier, inset: Boolean = false, glow: Boolean =
 @Composable
 fun Card(modifier: Modifier = Modifier, done: Boolean = false, locked: Boolean = false, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) =
     Column(
-        modifier.fillMaxWidth().padding(bottom = 8.dp).alpha(if (locked) 0.55f else 1f)
+        modifier.fillMaxWidth().padding(bottom = 8.dp).flashOnChange(done, Color(0xFF7CFF8A)).alpha(if (locked) 0.55f else 1f)
             .mmoFrame(if (done) Interior.Moss else Interior.Leather, band = 2.dp, radius = 4.dp, rivets = false, seed = 2)
             .let { if (onClick != null) it.clickable(onClick = onClick) else it }
             .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -118,10 +118,11 @@ fun Card(modifier: Modifier = Modifier, done: Boolean = false, locked: Boolean =
 fun Btn(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, primary: Boolean = false, danger: Boolean = false,
         ghost: Boolean = false, small: Boolean = false, selected: Boolean = false, onClick: () -> Unit) {
     val interior = when { primary || danger -> Interior.Crimson; selected -> Interior.Bronze; ghost -> Interior.Slate; else -> Interior.Leather }
+    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Box(
-        modifier.padding(3.dp).alpha(if (enabled) 1f else 0.4f)
+        modifier.padding(3.dp).pressSquish(src).alpha(if (enabled) 1f else 0.4f)
             .mmoFrame(interior, band = if (small) 2.dp else 2.5.dp, radius = 5.dp, rivets = false, seed = 3)
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(src, androidx.compose.foundation.LocalIndication.current, enabled = enabled, onClick = onClick)
             .padding(horizontal = if (small) 12.dp else 14.dp, vertical = if (small) 8.dp else 12.dp),
         contentAlignment = Alignment.Center,
     ) { T(text, if (small) 13.sp else 15.sp, if (primary || selected) Color(0xFFFFE08A) else Sq.gold, bold = true, align = TextAlign.Center) }
