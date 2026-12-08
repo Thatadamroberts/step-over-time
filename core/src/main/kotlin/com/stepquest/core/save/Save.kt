@@ -21,6 +21,8 @@ class Settings(
     var dailyStepGoal: Int = Streaks.DEFAULT_GOAL,
     var notificationsEnabled: Boolean = true,
     var debugTools: Boolean = false,
+    var soundEnabled: Boolean = true,
+    var hapticsEnabled: Boolean = true,
 )
 
 @Serializable

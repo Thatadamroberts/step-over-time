@@ -57,6 +57,9 @@ object Game {
             .getOrNull() ?: SaveData.newGame(now)
         bind(GameSession(data, SystemClock))
         StepWorker.schedule(app)
+        com.stepquest.app.audio.Sfx.init(app)
+        com.stepquest.app.audio.Haptics.init(app)
+        applyFeedbackSettings()
     }
 
     private fun bind(s: GameSession) {
@@ -73,6 +76,12 @@ object Game {
             if (locked > lastLocked) toast("Action earned, locked", "Walk ${n(s.stepsToUnlock)} more steps today (80% of your goal) to unlock it.")
             lastLocked = locked
         }
+    }
+
+    /** Pushes the sound/haptics toggles from settings to the players. */
+    fun applyFeedbackSettings() {
+        com.stepquest.app.audio.Sfx.enabled = session.data.settings.soundEnabled
+        com.stepquest.app.audio.Haptics.enabled = session.data.settings.hapticsEnabled
     }
 
     fun toast(title: String, body: String? = null) { toasts += Toast(toastId++, title, body) }
@@ -120,6 +129,7 @@ object Game {
         file.delete()
         bind(GameSession(SaveData.newGame(SystemClock.nowMillis()).also { it.settings.debugTools = debug }, SystemClock))
         save()
+        applyFeedbackSettings()
         version++
     }
 }

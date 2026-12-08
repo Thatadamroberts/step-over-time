@@ -394,6 +394,14 @@ fun SettingsScreen(nav: Nav, stepPermission: Boolean, requestPermission: () -> U
         Panel {
             H2("Notifications & tracking")
             RowC {
+                Small("Battle sound effects", Sq.text, Modifier.weight(1f))
+                Switch(set.soundEnabled, { set.soundEnabled = it; Game.applyFeedbackSettings(); s.commit(); if (it) com.stepquest.app.audio.Sfx.play("coin") }, colors = switchColors)
+            }
+            RowC {
+                Small("Battle vibration (haptics)", Sq.text, Modifier.weight(1f))
+                Switch(set.hapticsEnabled, { set.hapticsEnabled = it; Game.applyFeedbackSettings(); s.commit(); if (it) com.stepquest.app.audio.Haptics.heavy() }, colors = switchColors)
+            }
+            RowC {
                 Small("Tell me when I've earned new actions", Sq.text, Modifier.weight(1f))
                 Switch(set.notificationsEnabled, { set.notificationsEnabled = it; s.commit() }, colors = switchColors)
             }

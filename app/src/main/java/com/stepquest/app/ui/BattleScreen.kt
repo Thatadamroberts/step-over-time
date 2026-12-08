@@ -106,11 +106,13 @@ fun BattleScreen(nav: Nav) {
             else GameData.classDef(b.heroClasses[b.currentActor!!.heroIndex]).weaponElement
         b.units.forEach { shownHp[it.id] = it.hp; shownMp[it.id] = it.mp }
         playing = b
+        com.stepquest.app.audio.BattleFeedback.command(cmd.kind, element)
         val events = runCatching { s.command(cmd) }.getOrElse { Game.toast(it.message ?: "Can't do that"); shownHp.clear(); shownMp.clear(); return }
         mode = Mode.Root; pending = null; busy = true
         stage.highlight = -1
         scope.launch {
             stage.play(b, events, element) { e ->
+                com.stepquest.app.audio.BattleFeedback.event(b, e, element)
                 if (e.text.isNotEmpty()) log = e.text
                 when (e.kind) {
                     BattleEventKind.Damage -> shownHp[e.targetId] = maxOf(0, (shownHp[e.targetId] ?: 0) - e.amount)
@@ -260,7 +262,7 @@ private fun ActionBar(title: String, content: @Composable () -> Unit) =
 private fun ActionSlot(icon: String, name: String, corner: String?, enabled: Boolean = true, primary: Boolean = false, costIsMana: Boolean = false, onClick: () -> Unit) {
     val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Column(Modifier.width(58.dp).padding(2.dp).pressSquish(src)
-        .clickable(src, null, enabled = enabled, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
+        .clickable(src, null, enabled = enabled) { com.stepquest.app.audio.BattleFeedback.tap(); onClick() }, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(50.dp).mmoFrame(if (primary) Interior.Crimson else Interior.Bronze, band = 2.dp, radius = 3.dp, rivets = false)
             .drawWithContent { drawContent(); if (!enabled) drawRect(Color.Black.copy(alpha = 0.6f)) }, contentAlignment = Alignment.Center) {
             Icon(icon, 32.dp)
@@ -391,6 +393,7 @@ private fun UnitFrame(b: Battle, u: Combatant, hp: Int, mp: Int, active: Boolean
 }
 
 private fun showResults(nav: Nav, s: BattleSummary) {
+    com.stepquest.app.audio.BattleFeedback.outcome(s.outcome)
     val session = Game.session
     val title = when (s.outcome) {
         BattleOutcome.Victory -> if (s.bossDefeated) "Boss defeated!" else "Victory!"
