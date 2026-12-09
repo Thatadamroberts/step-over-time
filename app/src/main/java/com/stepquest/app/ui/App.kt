@@ -71,6 +71,11 @@ fun StepQuestApp(stepPermission: Boolean, requestPermission: () -> Unit) {
     val nav = remember { Nav() }
     val v = Game.version // subscribe to game changes
     LaunchedEffect(Unit) { if (Game.session.battle != null) nav.screen = Screen.Battle }
+    // Battle music while on the battle screen with a fight in progress; the town theme everywhere else.
+    val inBattle = nav.screen == Screen.Battle && Game.session.battle != null
+    LaunchedEffect(inBattle) {
+        com.stepquest.app.audio.MusicPlayer.play(if (inBattle) com.stepquest.app.audio.MusicPlayer.Track.Battle else com.stepquest.app.audio.MusicPlayer.Track.Town)
+    }
     BackHandler(nav.screen != Screen.Home) { nav.screen = if (Game.session.battle != null && nav.screen == Screen.Settings) Screen.Battle else Screen.Home }
 
     Box(Modifier.fillMaxSize().background(Sq.ink)) {

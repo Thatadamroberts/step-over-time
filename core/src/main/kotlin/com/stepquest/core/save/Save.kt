@@ -23,6 +23,7 @@ class Settings(
     var debugTools: Boolean = false,
     var soundEnabled: Boolean = true,
     var hapticsEnabled: Boolean = true,
+    var musicEnabled: Boolean = true,
 )
 
 @Serializable

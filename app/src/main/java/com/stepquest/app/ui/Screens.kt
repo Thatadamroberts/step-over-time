@@ -394,6 +394,10 @@ fun SettingsScreen(nav: Nav, stepPermission: Boolean, requestPermission: () -> U
         Panel {
             H2("Notifications & tracking")
             RowC {
+                Small("Music", Sq.text, Modifier.weight(1f))
+                Switch(set.musicEnabled, { set.musicEnabled = it; Game.applyFeedbackSettings(); s.commit() }, colors = switchColors)
+            }
+            RowC {
                 Small("Battle sound effects", Sq.text, Modifier.weight(1f))
                 Switch(set.soundEnabled, { set.soundEnabled = it; Game.applyFeedbackSettings(); s.commit(); if (it) com.stepquest.app.audio.Sfx.play("coin") }, colors = switchColors)
             }

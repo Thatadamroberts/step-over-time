@@ -52,7 +52,11 @@ class MainActivity : ComponentActivity() {
         if (wanted.isNotEmpty()) permissions.launch(wanted.toTypedArray())
     }
 
-    override fun onResume() { super.onResume(); if (hasStepPermission()) Game.onResume() }
-    override fun onPause() { super.onPause(); Game.onPause() }
+    override fun onResume() {
+        super.onResume()
+        com.stepquest.app.audio.MusicPlayer.onResume()
+        if (hasStepPermission()) Game.onResume()
+    }
+    override fun onPause() { super.onPause(); com.stepquest.app.audio.MusicPlayer.onPause(); Game.onPause() }
     override fun onDestroy() { super.onDestroy(); scope.cancel() }
 }

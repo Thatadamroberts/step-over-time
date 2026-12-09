@@ -59,6 +59,7 @@ object Game {
         StepWorker.schedule(app)
         com.stepquest.app.audio.Sfx.init(app)
         com.stepquest.app.audio.Haptics.init(app)
+        com.stepquest.app.audio.MusicPlayer.init(app)
         applyFeedbackSettings()
     }
 
@@ -82,6 +83,7 @@ object Game {
     fun applyFeedbackSettings() {
         com.stepquest.app.audio.Sfx.enabled = session.data.settings.soundEnabled
         com.stepquest.app.audio.Haptics.enabled = session.data.settings.hapticsEnabled
+        com.stepquest.app.audio.MusicPlayer.enabled = session.data.settings.musicEnabled
     }
 
     fun toast(title: String, body: String? = null) { toasts += Toast(toastId++, title, body) }
